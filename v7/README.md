@@ -10,7 +10,7 @@
 - **Roteiro sem tempos:** o Grok escreve as falas e o que aparece, preso a palavras da fala. O estúdio calcula os tempos sozinho.
 - **Narração alinhada sozinha:** carregue o MP3 de qualquer gerador de voz. O estúdio acha as pausas e encaixa cada palavra (no teste: erro de até 0,02 s por bloco).
 - **Efeitos sonoros automáticos**, gerados pelo próprio estúdio (whoosh, pop, carimbo, alerta, ding, coração…). Áudio final em −14 LUFS.
-- **Exporta MP4 quadro a quadro:** não pula quadro, mesmo em PC fraco. No Chrome/Edge do computador sai H.264 + AAC.
+- **Exporta MP4 quadro a quadro:** não pula quadro, mesmo em PC fraco. Sai sempre H.264 + AAC (em navegador sem AAC, o estúdio usa um codificador AAC próprio). No fim, o estúdio confere o arquivo (resolução, duração, áudio) e mostra o botão amarelo **⬇ Baixar MP4**.
 
 ## Montar o projeto no Grok (uma vez só)
 1. Em grok.com, crie um **Projeto** chamado "Sam Studio".
