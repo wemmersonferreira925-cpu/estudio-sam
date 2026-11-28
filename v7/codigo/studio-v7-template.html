@@ -51,6 +51,11 @@ progress{width:100%;height:10px;accent-color:var(--yel)}
 .hint{background:#13261c;border:1px solid #24503a;color:#cfe9d8;border-radius:9px;padding:8px 10px;font-size:12px}
 .warnbox{background:#2a1d1d;border:1px solid #533;color:#ffd0d0;border-radius:9px;padding:8px 10px;font-size:12px}
 input[type=range].vol{width:120px;accent-color:var(--yel)}
+.arq{margin-top:10px;background:#0f1a1f;border:1px solid #2c3b44;border-radius:10px;padding:10px}
+.arq a.dl{display:inline-flex;align-items:center;gap:6px;background:var(--yel);color:#111;font-weight:800;text-decoration:none;border-radius:8px;padding:9px 14px;min-height:40px}
+.arq .info{font-size:12px;color:var(--mut);margin-top:6px;word-break:break-word}
+.arq video{display:block;width:100%;max-width:220px;margin-top:8px;border-radius:8px;background:#000}
+.status.err{color:var(--red)}
 </style>
 </head>
 <body>
@@ -103,8 +108,9 @@ input[type=range].vol{width:120px;accent-color:var(--yel)}
       <button id="btnJson" disabled>JSON com tempos</button>
     </div>
     <progress id="prog" max="1" value="0" style="margin-top:10px;display:none"></progress>
-    <div class="status" id="stExport">A exportação desenha quadro a quadro: não pula nada, mesmo em PC fraco. Pode demorar mais que o vídeo.</div>
+    <div class="status" id="stExport">A exportação desenha quadro a quadro: não pula nada, mesmo em PC fraco. Pode demorar mais que o vídeo. No fim aparece o botão "Baixar MP4".</div>
     <div class="status" id="stFora" style="display:none"></div>
+    <div id="arqs"></div>
   </div>
   <div class="card">
     <h2>Catálogo</h2>
@@ -210,16 +216,32 @@ function pause() { S.playing = false; cancelAnimationFrame(raf); if (src) { try 
 $('btnPlay').onclick = () => (S.playing ? pause() : play());
 $('scrub').oninput = e => { const was = S.playing; pause(); S.t = +e.target.value; syncVideos(S.t, false); draw(); if (was) play(); };
 
-async function saveFile(name, blob) {
-  try { if (window.claude && claude.use) { const d = await claude.use('downloads'); if (d) { await d.save({ filename: name, data: blob }); return 'saved'; } } }
-  catch (e) { if (e && e.code === 'declined') return 'declined'; if (e && e.code && e.code !== 'unavailable') return 'erro: ' + e.code; }
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
-  catch (e) { return 'bloqueado'; }
-  if (window.self !== window.top && S.rot) { const f = $('stFora'), url = PAGES_URL + '#r=' + await empacotar(S.rot); f.style.display = 'block';
-    f.innerHTML = 'Se o arquivo não baixou (a prévia do Grok pode bloquear downloads), <a id="lnkFora" target="_blank" rel="noopener" style="color:var(--yel)">abra este roteiro no estúdio em uma aba</a> e exporte de lá.';
-    $('lnkFora').href = url; }
-  return 'saved';
+// downloads: no Claude usa a capacidade "downloads"; fora dele, link <a download>. Depois de uma exportação longa o navegador
+// pode bloquear o download automático (não há mais clique recente), então sempre fica um botão "Baixar" para clicar.
+let DLNS = null; try { if (window.claude && claude.use) claude.use('downloads').then(d => { DLNS = d; }).catch(() => {}); } catch (e) {}
+const URLS = {};
+const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
+function oferecerArquivo(nome, blob, o = {}) {
+  const tipo = o.tipo || nome.split('.').pop();
+  if (URLS[tipo]) URLS[tipo].forEach(u => URL.revokeObjectURL(u));
+  const url = URL.createObjectURL(blob); URLS[tipo] = [url];
+  let box = document.getElementById('arq-' + tipo);
+  if (!box) { box = document.createElement('div'); box.className = 'arq'; box.id = 'arq-' + tipo; $('arqs').prepend(box); }
+  box.innerHTML = `<a class="dl" download></a><div class="info"></div>`;
+  const a = box.querySelector('a.dl'); a.href = url; a.download = nome; a.textContent = `⬇ ${o.rotulo || 'Baixar'} — ${nome}`;
+  box.querySelector('.info').textContent = (o.info ? o.info + ' · ' : '') + mb(blob.size);
+  a.addEventListener('click', ev => { if (!DLNS) return; ev.preventDefault();
+    DLNS.save({ filename: nome, data: blob }).then(() => { $('stExport').textContent = `${nome} salvo.`; })
+      .catch(err => { $('stExport').textContent = err && err.code === 'declined' ? 'Download cancelado.' : `Não consegui salvar: ${(err && (err.code || err.message)) || err}`; }); });
+  if (o.video) { const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = url; box.appendChild(v); }
+  if (o.auto !== false && !DLNS) { try { const t = document.createElement('a'); t.href = url; t.download = nome; document.body.appendChild(t); t.click(); t.remove(); } catch (e) {} }
+  if (window.self !== window.top && S.rot) { empacotar(S.rot).then(z => { const f = $('stFora'); f.style.display = 'block';
+    f.innerHTML = 'Se o download não funcionar aqui dentro (a prévia do Grok pode bloquear), <a id="lnkFora" target="_blank" rel="noopener" style="color:var(--yel)">abra este roteiro no estúdio em uma aba</a> e exporte de lá.';
+    $('lnkFora').href = PAGES_URL + '#r=' + z; }); }
+  return box;
 }
+function erroExport(msg) { const el = $('stExport'); el.classList.add('err'); el.textContent = msg; }
+function okExport(msg) { const el = $('stExport'); el.classList.remove('err'); el.textContent = msg; }
 async function empacotar(obj) { const bytes = new TextEncoder().encode(JSON.stringify(obj));
   if (window.CompressionStream) { const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); const buf = new Uint8Array(await new Response(cs).arrayBuffer()); return 'z' + b64u(buf); }
   return 'j' + b64u(bytes); }
@@ -229,7 +251,7 @@ async function desempacotar(s) { const kind = s[0], bytes = ub64u(s.slice(1));
 const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const ub64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
-function nomeArquivo(ext) { return `${(S.ep.titulo || 'sam').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}-${S.fmt}.${ext}`; }
+function nomeArquivo(ext) { return `${(S.ep.titulo || 'sam').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-+$/, '')}-${S.fmt}.${ext}`; }
 $('f916').onclick = () => { S.fmt = '9x16'; $('f916').classList.add('on'); $('f169').classList.remove('on'); rebuild(false); };
 $('f169').onclick = () => { S.fmt = '16x9'; $('f169').classList.add('on'); $('f916').classList.remove('on'); rebuild(false); };
 $('stA').onclick = () => { S.estilo = 'A'; $('stA').classList.add('on'); $('stB').classList.remove('on'); rebuild(false); };
@@ -268,55 +290,88 @@ $('inMus').onchange = async e => { const f = e.target.files[0]; if (!f) return;
 $('volMus').onchange = () => { if (S.mus) rebuild(); };
 $('btnOuvir').onclick = async () => { const a = AC(); await a.resume(); let t = a.currentTime + 0.1;
   for (const n of SamAudio.SFX) { const d = SamAudio.synth(n, a.sampleRate), b = a.createBuffer(1, d.length, a.sampleRate); b.copyToChannel(d, 0); const s = a.createBufferSource(); s.buffer = b; const g = a.createGain(); g.gain.value = 0.5; s.connect(g); g.connect(a.destination); s.start(t); t += d.length / a.sampleRate + 0.35; } };
-$('btnStill').onclick = () => { S.exporting = true; draw(); S.exporting = false; cv.toBlob(async b => { draw(); const r = await saveFile(nomeArquivo('png').replace('.png', `-${S.t.toFixed(1)}s.png`), b); $('stExport').textContent = r === 'saved' ? 'Quadro salvo.' : 'Quadro não salvo (' + r + ').'; }, 'image/png'); };
-$('btnJson').onclick = async () => { const r = await saveFile(nomeArquivo('json'), new Blob([JSON.stringify(S.ep, null, 1)], { type: 'application/json' })); $('stExport').textContent = r === 'saved' ? 'JSON salvo.' : 'JSON não salvo (' + r + ').'; };
-$('btnWav').onclick = async () => { if (!S.mix) return; const r = await saveFile(nomeArquivo('wav'), SamAudio.toWav(S.mix)); $('stExport').textContent = r === 'saved' ? `Áudio salvo (${S.mix.lufs.toFixed(1)} LUFS).` : 'Áudio não salvo (' + r + ').'; };
+$('btnStill').onclick = () => { S.exporting = true; draw(); S.exporting = false;
+  cv.toBlob(b => { draw(); if (!b) return erroExport('Não consegui gerar o PNG.'); oferecerArquivo(nomeArquivo('png').replace('.png', `-${S.t.toFixed(1)}s.png`), b, { rotulo: 'Baixar quadro', info: `PNG ${cv.width}×${cv.height}` }); okExport('Quadro pronto.'); }, 'image/png'); };
+$('btnJson').onclick = () => { oferecerArquivo(nomeArquivo('json'), new Blob([JSON.stringify(S.ep, null, 1)], { type: 'application/json' }), { rotulo: 'Baixar JSON com tempos' }); okExport('JSON pronto.'); };
+$('btnWav').onclick = () => { if (!S.mix) return; oferecerArquivo(nomeArquivo('wav'), SamAudio.toWav(S.mix), { rotulo: 'Baixar áudio', info: `WAV ${S.mix.duration.toFixed(2)} s · ${S.mix.lufs.toFixed(1)} LUFS` }); okExport(`Áudio pronto (${S.mix.lufs.toFixed(1)} LUFS).`); };
 
-// exportação MP4 quadro a quadro (WebCodecs + mp4-muxer); sem WebCodecs, grava em tempo real
+// exportação MP4 quadro a quadro (WebCodecs + Mediabunny). Áudio sempre em AAC (TikTok/Facebook): usa o AAC do navegador e,
+// se ele não tiver (Linux, navegadores em nuvem), um codificador AAC embutido. Opus só se os dois falharem.
+let AAC = null;
+async function prepararAac() {
+  if (AAC !== null) return AAC; const MB = window.Mediabunny, cfg = { numberOfChannels: 2, sampleRate: 48000, bitrate: 192000 };
+  try { if (await MB.canEncodeAudio('aac', cfg)) return (AAC = 'nativo'); } catch (e) {}
+  try { MB.registerAacEncoder();
+    const out = new MB.Output({ format: new MB.Mp4OutputFormat(), target: new MB.BufferTarget() }), src = new MB.AudioBufferSource({ codec: 'aac', bitrate: 128000 });
+    out.addAudioTrack(src); await out.start(); await src.add(new AudioBuffer({ length: 4800, numberOfChannels: 2, sampleRate: 48000 })); await out.finalize();
+    if (out.target.buffer && out.target.buffer.byteLength > 0) return (AAC = 'embutido');
+  } catch (e) { console.warn('AAC embutido indisponível:', e); }
+  return (AAC = '');
+}
+function audioExato(buf, dur) {   // exatamente a duração do vídeo
+  const n = Math.round(dur * buf.sampleRate), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: buf.sampleRate });
+  for (let c = 0; c < 2; c++) { const src = buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)); out.copyToChannel(src.subarray(0, Math.min(n, src.length)), c); }
+  return out;
+}
+async function conferirMp4(blob) {   // lê o MP4 pronto (sem depender de o navegador conseguir tocar)
+  const MB = window.Mediabunny, input = new MB.Input({ source: new MB.BlobSource(blob), formats: MB.ALL_FORMATS });
+  const vt = await input.getPrimaryVideoTrack(), at = await input.getPrimaryAudioTrack(), dur = await input.computeDuration();
+  return { w: vt ? vt.displayWidth : 0, h: vt ? vt.displayHeight : 0, dur, vcodec: vt && vt.codec, acodec: at && at.codec };
+}
 $('btnExport').onclick = async () => {
-  if (!S.engine) return; pause();
-  if (!window.VideoEncoder || !window.Mp4Muxer) return exportarTempoReal();
-  const W = cv.width, H = cv.height, fps = S.engine.fps, n = Math.round(S.engine.duration * fps);
-  let vcodec = null; for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) { try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 14e6, framerate: fps })).supported) { vcodec = c; break; } } catch (e) {} }
-  if (!vcodec) return exportarTempoReal();
-  let acodec = 'opus'; try { if ((await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported) acodec = 'mp4a.40.2'; } catch (e) {}
-  const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, audio: S.mix ? { codec: acodec === 'opus' ? 'opus' : 'aac', numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
-  let fail = null; const venc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => (fail = e) });
-  venc.configure({ codec: vcodec, width: W, height: H, bitrate: 14e6, framerate: fps, latencyMode: 'quality' });
-  $('btnExport').disabled = true; $('prog').style.display = 'block'; S.exporting = true; const tStart = performance.now();
-  for (let i = 0; i < n && !fail; i++) {
-    const t = i / fps; await seekVideos(t); S.engine.renderAt(t);
-    const fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); venc.encode(fr, { keyFrame: i % (fps * 2) === 0 }); fr.close();
-    while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 2));
-    if (i % 6 === 0) { $('prog').value = i / n; const el = (performance.now() - tStart) / 1000, rest = el / Math.max(1, i) * (n - i); $('stExport').textContent = `Quadro ${i}/${n} · faltam ~${Math.ceil(rest)} s`; await new Promise(r => setTimeout(r, 0)); }
-  }
-  await venc.flush();
-  if (S.mix && !fail) {
-    const aenc = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => (fail = e) });
-    aenc.configure({ codec: acodec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
-    const L = S.mix.getChannelData(0), R = S.mix.getChannelData(1), total = Math.min(S.mix.length, Math.round(S.engine.duration * 48000));
-    for (let s0 = 0; s0 < total; s0 += 4800) { const len = Math.min(4800, total - s0), data = new Float32Array(len * 2); data.set(L.subarray(s0, s0 + len), 0); data.set(R.subarray(s0, s0 + len), len);
-      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(s0 / 48000 * 1e6), data }); aenc.encode(ad); ad.close(); }
-    await aenc.flush();
-  }
-  S.exporting = false; draw(); $('prog').style.display = 'none'; $('btnExport').disabled = false;
-  if (fail) { $('stExport').innerHTML = `<span class="bad">Falhou: ${fail.message}</span>`; return; }
-  mux.finalize(); const r = await saveFile(nomeArquivo('mp4'), new Blob([mux.target.buffer], { type: 'video/mp4' }));
-  $('stExport').textContent = r === 'saved' ? `Vídeo exportado: ${nomeArquivo('mp4')} (${acodec === 'opus' ? 'H.264 + Opus' : 'H.264 + AAC'})` : `Vídeo não salvo (${r}).`;
+  if (!S.engine || S.exportando) return; pause();
+  if (!window.VideoEncoder || !window.Mediabunny) return exportarTempoReal();
+  const MB = window.Mediabunny, W = cv.width, H = cv.height, fps = S.engine.fps, n = Math.round(S.engine.duration * fps), dur = n / fps;
+  let output = null; S.exportando = true; $('btnExport').disabled = true; $('prog').style.display = 'block'; $('prog').value = 0; okExport('Preparando a exportação…');
+  try {
+    if (!(await MB.canEncodeVideo('avc', { width: W, height: H, bitrate: 14e6 }))) { S.exportando = false; $('btnExport').disabled = false; $('prog').style.display = 'none'; return exportarTempoReal(); }
+    const aac = S.mix ? await prepararAac() : '';
+    const acodec = !S.mix ? null : aac ? 'aac' : ((await MB.canEncodeAudio('opus')) ? 'opus' : null);
+    if (S.mix && !acodec) throw new Error('este navegador não consegue codificar o áudio (nem AAC nem Opus)');
+    output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+    const vsrc = new MB.CanvasSource(cv, { codec: 'avc', bitrate: 14e6, keyFrameInterval: 2 }); output.addVideoTrack(vsrc, { frameRate: fps });
+    let asrc = null; if (acodec) { asrc = new MB.AudioBufferSource({ codec: acodec, bitrate: 192000 }); output.addAudioTrack(asrc); }
+    await output.start(); S.exporting = true; const t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      const t = i / fps; await seekVideos(t); S.engine.renderAt(t); await vsrc.add(t, 1 / fps);
+      if (i % 6 === 0) { $('prog').value = i / n; const el = (performance.now() - t0) / 1000, rest = el / Math.max(1, i) * (n - i); okExport(`Quadro ${i}/${n} · faltam ~${Math.ceil(rest)} s`); await new Promise(r => setTimeout(r, 0)); }
+    }
+    okExport('Juntando vídeo e áudio…');
+    if (asrc) await asrc.add(audioExato(S.mix, dur));
+    await output.finalize();
+    const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+    if (!blob.size) throw new Error('o arquivo final ficou vazio');
+    const m = await conferirMp4(blob);
+    if (m.w !== W || m.h !== H) throw new Error(`o arquivo saiu com ${m.w}×${m.h} (esperado ${W}×${H})`);
+    if (Math.abs(m.dur - dur) > 0.35) throw new Error(`o arquivo saiu com ${m.dur.toFixed(2)} s (esperado ${dur.toFixed(2)} s)`);
+    if (S.mix && !m.acodec) throw new Error('o arquivo saiu sem áudio');
+    const aud = m.acodec === 'aac' ? 'AAC' + (aac === 'embutido' ? ' (codificador do estúdio)' : '') : m.acodec === 'opus' ? 'Opus' : 'sem áudio';
+    const info = `MP4 conferido: ${m.w}×${m.h} · ${m.dur.toFixed(2)} s · H.264 + ${aud}`;
+    oferecerArquivo(nomeArquivo('mp4'), blob, { tipo: 'mp4', rotulo: 'Baixar MP4', info, video: true });
+    okExport(`${info} · ${mb(blob.size)}. Se o download não começou sozinho, clique em "Baixar MP4".` + (m.acodec === 'opus' ? ' Atenção: áudio em Opus; o TikTok pode recusar. Exporte no Chrome do computador.' : ''));
+  } catch (e) {
+    try { if (output && output.state !== 'finalized' && output.state !== 'canceled') await output.cancel(); } catch (e2) {}
+    erroExport(`A exportação falhou: ${(e && e.message) || e}. Nenhum MP4 foi gerado.`); console.error(e);
+  } finally { S.exporting = false; S.exportando = false; draw(); $('prog').style.display = 'none'; $('btnExport').disabled = false; }
 };
 async function exportarTempoReal() {
-  const a = AC(); await a.resume(); const fps = S.engine.fps, dur = S.engine.duration;
-  const stream = cv.captureStream(fps), dest = a.createMediaStreamDestination(); let s2 = null; if (S.mix) { s2 = a.createBufferSource(); s2.buffer = S.mix; s2.connect(dest); }
-  const ms = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
-  const mime = ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4', 'video/webm;codecs="vp9,opus"', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
-  if (!mime) { $('stExport').innerHTML = '<span class="bad">Este navegador não grava vídeo. Use o Chrome no computador.</span>'; return; }
-  const rec = new MediaRecorder(ms, { mimeType: mime, videoBitsPerSecond: 16e6, audioBitsPerSecond: 192000 }), chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  const stopped = new Promise(r => (rec.onstop = r)); $('btnExport').disabled = true; $('prog').style.display = 'block'; $('stExport').textContent = 'Gravando em tempo real… deixe a aba visível.';
-  S.exporting = true; S.t = 0; draw(); rec.start(500); const start = a.currentTime + 0.15; if (s2) s2.start(start);
-  await new Promise(res => { (function step() { const t = a.currentTime - start; if (t >= dur) return res(); S.t = Math.max(0, t); syncVideos(S.t, true); draw(); $('prog').value = t / dur; requestAnimationFrame(step); })(); });
-  draw(); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; S.exporting = false; draw();
-  const r = await saveFile(nomeArquivo(mime.startsWith('video/mp4') ? 'mp4' : 'webm'), new Blob(chunks, { type: mime.split(';')[0] }));
-  $('prog').style.display = 'none'; $('btnExport').disabled = false; $('stExport').textContent = r === 'saved' ? 'Vídeo exportado.' : `Vídeo não salvo (${r}).`;
+  try {
+    const a = AC(); await a.resume(); const fps = S.engine.fps, dur = S.engine.duration;
+    const stream = cv.captureStream(fps), dest = a.createMediaStreamDestination(); let s2 = null; if (S.mix) { s2 = a.createBufferSource(); s2.buffer = S.mix; s2.connect(dest); }
+    const ms = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime = ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4', 'video/webm;codecs="vp9,opus"', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    if (!mime) return erroExport('Este navegador não grava vídeo. Use o Chrome ou o Edge no computador.');
+    const rec = new MediaRecorder(ms, { mimeType: mime, videoBitsPerSecond: 16e6, audioBitsPerSecond: 192000 }), chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => (rec.onstop = r)); $('btnExport').disabled = true; $('prog').style.display = 'block'; okExport('Gravando em tempo real… deixe a aba visível.');
+    S.exporting = true; S.t = 0; draw(); rec.start(500); const start = a.currentTime + 0.15; if (s2) s2.start(start);
+    await new Promise(res => { (function step() { const t = a.currentTime - start; if (t >= dur) return res(); S.t = Math.max(0, t); syncVideos(S.t, true); draw(); $('prog').value = t / dur; requestAnimationFrame(step); })(); });
+    draw(); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped;
+    const blob = new Blob(chunks, { type: mime.split(';')[0] }); if (!blob.size) throw new Error('a gravação ficou vazia');
+    const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+    oferecerArquivo(nomeArquivo(ext), blob, { tipo: 'mp4', rotulo: 'Baixar vídeo', info: `${ext.toUpperCase()} gravado em tempo real · ${dur.toFixed(2)} s`, video: true });
+    okExport(`Vídeo pronto (${mb(blob.size)}). Se o download não começou sozinho, clique em "Baixar vídeo".`);
+  } catch (e) { erroExport(`A gravação falhou: ${(e && e.message) || e}. Nenhum vídeo foi gerado.`); }
+  finally { S.exporting = false; draw(); $('prog').style.display = 'none'; $('btnExport').disabled = false; }
 }
 // abre roteiro vindo do link (#r=…) — é assim que a versão do Grok passa o roteiro para cá
 (async () => {

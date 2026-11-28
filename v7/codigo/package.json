@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "dependencies": {
+    "@mediabunny/aac-encoder": "^1.66.5",
     "esbuild": "^0.28.2",
+    "mediabunny": "^1.66.5",
     "mp4-muxer": "^5.2.2",
     "three": "^0.187.0"
   },
