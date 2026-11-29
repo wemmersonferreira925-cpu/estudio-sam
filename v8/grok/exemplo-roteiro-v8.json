@@ -1,0 +1,341 @@
+{
+ "versao": "8",
+ "titulo": "Your Morning Coffee Is Lying to You",
+ "formato": "9x16",
+ "estilo3d": "A",
+ "duracao_alvo": [
+  61,
+  90
+ ],
+ "sam_padrao": {
+  "x": 560,
+  "chao": 1010,
+  "escala": 1.12,
+  "figurino": "medico"
+ },
+ "blocos": [
+  {
+   "fala": "You drink coffee every morning to wake up. Funny.",
+   "cena": {
+    "cenario": "cozinha"
+   },
+   "sam": [
+    {
+     "segura": "cafe",
+     "palavra": "coffee",
+     "ate": "Funny"
+    },
+    {
+     "bebe": true,
+     "palavra": "wake"
+    },
+    {
+     "expr": "sarcastico",
+     "pose": "sarcasmo",
+     "palavra": "Funny"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "gancho",
+     "txt": "YOUR MORNING COFFEE\nIS LYING TO YOU",
+     "destaque": [
+      "LYING"
+     ]
+    },
+    {
+     "tipo": "carimbo",
+     "txt": "FUNNY.",
+     "palavra": "Funny",
+     "cor": "laranja"
+    }
+   ]
+  },
+  {
+   "fala": "Your brain was never actually asleep — it was just muted.",
+   "cena": {
+    "cenario": "cerebro"
+   },
+   "transicao": "mergulho",
+   "sam": [
+    {
+     "expr": "julgando",
+     "palavra": "muted"
+    }
+   ],
+   "telao": {
+    "tipo": "icone",
+    "icone": "cerebro",
+    "txt": "MUTED",
+    "palavra": "muted"
+   }
+  },
+  {
+   "fala": "Within fifteen minutes, caffeine blocks adenosine, the chemical that tells your brain you're tired.",
+   "tag": "MINUTE 15",
+   "objetos": [
+    {
+     "nome": "cafeina",
+     "palavra": "caffeine",
+     "onde": "lado",
+     "ate": "tired"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "rotulo",
+     "txt": "ADENOSINE: YOUR BRAIN'S SLEEP SIGNAL",
+     "alvo": "cabeca",
+     "palavra": "adenosine",
+     "ate": "tired"
+    }
+   ]
+  },
+  {
+   "fala": "You don't get energy. You just stop feeling tired.",
+   "sam": [
+    {
+     "pose": "dar_de_ombros",
+     "palavra": "energy"
+    },
+    {
+     "expr": "sarcastico",
+     "pose": "bracos_cruzados",
+     "palavra": "stop"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "cartao",
+     "txt": "NO ENERGY.\nJUST MUTED TIRED.",
+     "palavra": "just"
+    }
+   ]
+  },
+  {
+   "fala": "So why do you crash in the afternoon?",
+   "sam": [
+    {
+     "expr": "surpreso",
+     "pose": "maos_ao_alto",
+     "palavra": "crash"
+    }
+   ]
+  },
+  {
+   "fala": "By minute thirty, your heart rate climbs and your blood pressure can jump five to ten points. For a few hours, at least.",
+   "cena": {
+    "cenario": "arteria"
+   },
+   "transicao": "mergulho",
+   "tag": "MINUTE 30",
+   "objetos": [
+    {
+     "nome": "coracao",
+     "palavra": "heart",
+     "onde": "lado",
+     "dur": 3.0
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "alerta",
+     "titulo": "HEALTH RISK",
+     "txt": "Caffeine can briefly raise blood pressure, mostly in people who rarely drink it.",
+     "fonte": "Mayo Clinic",
+     "palavra": "blood",
+     "ate": "points"
+    }
+   ]
+  },
+  {
+   "fala": "But that's not even the worst part.",
+   "cena": {
+    "cenario": "estudio"
+   },
+   "transicao": "whip",
+   "sam": [
+    {
+     "expr": "julgando",
+     "pose": "apontar_cima",
+     "palavra": "worst"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "placa",
+     "txt": "WORST PART AHEAD",
+     "palavra": "worst"
+    }
+   ]
+  },
+  {
+   "fala": "Caffeine has a half-life of about five hours.",
+   "telao": {
+    "tipo": "numero",
+    "valor": 5,
+    "prefixo": "~",
+    "sufixo": " HRS",
+    "rotulo": "half-life of caffeine",
+    "fonte": "FDA: 4–6 hours",
+    "palavra": "half-life"
+   },
+   "sam": [
+    {
+     "aponta": "tela",
+     "palavra": "half-life",
+     "dur": 1.8
+    }
+   ]
+  },
+  {
+   "fala": "That afternoon coffee? Half of it is still in you at nine at night.",
+   "tag": "4 PM",
+   "sam": [
+    {
+     "segura": "cafe",
+     "mostrar": true,
+     "palavra": "coffee",
+     "ate": "it"
+    },
+    {
+     "expr": "cetico",
+     "palavra": "coffee"
+    }
+   ],
+   "telao": {
+    "tipo": "relogio",
+    "txt": "9 PM",
+    "palavra": "nine"
+   }
+  },
+  {
+   "fala": "Studies link late caffeine to about forty-five minutes less sleep a night, and less deep sleep. You fall asleep fine. You just wake up tired.",
+   "cena": {
+    "cenario": "quarto"
+   },
+   "transicao": "whip",
+   "tag": "AT NIGHT",
+   "objetos": [
+    {
+     "nome": "relogio",
+     "palavra": "wake",
+     "onde": "lado",
+     "dur": 2.6
+    }
+   ],
+   "sam": [
+    {
+     "expr": "sarcastico",
+     "palavra": "fine"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "alerta",
+     "titulo": "SLEEP LOSS",
+     "txt": "Caffeine cut total sleep by about 45 minutes on average.",
+     "fonte": "Sleep Medicine Reviews, 2023 (24 studies)",
+     "palavra": "forty-five",
+     "ate": "deep"
+    },
+    {
+     "tipo": "carimbo",
+     "txt": "STILL TIRED",
+     "palavra": "tired",
+     "cor": "laranja"
+    }
+   ]
+  },
+  {
+   "fala": "And here's the trap. Drink it every day and your brain builds more adenosine receptors. Same coffee, less kick. So you drink more.",
+   "cena": {
+    "cenario": "cerebro"
+   },
+   "transicao": "mergulho",
+   "objetos": [
+    {
+     "nome": "adenosina",
+     "palavra": "receptors",
+     "onde": "lado",
+     "dur": 2.6
+    }
+   ],
+   "sam": [
+    {
+     "expr": "julgando",
+     "palavra": "trap"
+    },
+    {
+     "segura": "cafe",
+     "palavra": "Same",
+     "ate": "more"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "cartao",
+     "txt": "MORE COFFEE.\nSAME KICK.",
+     "palavra": "So",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "fala": "So here's the fix: stay under four hundred milligrams a day, about four small cups, and stop eight hours before bed.",
+   "cena": {
+    "cenario": "estudio"
+   },
+   "transicao": "whip",
+   "tela": [
+    {
+     "tipo": "fato",
+     "titulo": "FDA",
+     "txt": "400 mg a day is not generally linked to negative effects in most adults.",
+     "fonte": "FDA",
+     "palavra": "four",
+     "ate": "day"
+    },
+    {
+     "tipo": "lista",
+     "titulo": "DO THIS",
+     "estilo": "cuidado",
+     "palavra": "about",
+     "ate": "bed",
+     "itens": [
+      {
+       "txt": "Under 400 mg a day",
+       "palavra": "about"
+      },
+      {
+       "txt": "Count mg, not cups",
+       "palavra": "cups"
+      },
+      {
+       "txt": "Stop 8+ hours before bed",
+       "palavra": "eight"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Do that, and the afternoon crash finally makes sense. Your brain was just collecting the bill.",
+   "sam": [
+    {
+     "expr": "sarcastico",
+     "pose": "sarcasmo",
+     "palavra": "bill"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "carimbo",
+     "txt": "PAID",
+     "palavra": "bill",
+     "cor": "verde"
+    }
+   ]
+  }
+ ]
+}
