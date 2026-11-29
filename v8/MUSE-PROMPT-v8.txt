@@ -1,0 +1,42 @@
+Você vai produzir um episódio do canal SAM VS YOUR BODY (YouTube @SamVsYourBody, TikTok e Facebook). O público é dos EUA: todo texto falado e escrito no vídeo é em INGLÊS americano.
+
+QUEM É O SAM: boneco 3D de cabeça branca redonda, cara de tédio (deadpan), jaleco de médico e humor SARCÁSTICO. Cada episódio mostra como uma parte do corpo funciona, os riscos para a saúde e o que fazer (cuidados).
+
+FORMATO: vídeo VERTICAL 9:16, de 61 a 90 segundos (nunca menos de 61 s: o TikTok só paga vídeos com 1 minuto ou mais). O roteiro tem de 150 a 210 palavras faladas.
+
+FERRAMENTA (use SÓ esta para montar o vídeo): Sam Studio v8 → https://wemmersonferreira925-cpu.github.io/estudio-sam/v8/
+O estúdio põe o Sam DENTRO de cenários 3D (estudio, cerebro, arteria, quarto, cozinha) com câmera vertical de verdade, e o diretor automático troca de plano, de cenário e coloca objetos sozinho. Ele também monta cartões, rótulos, telão, legenda e efeitos sonoros a partir de um ROTEIRO em JSON. O formato do JSON está no arquivo FORMATO-ROTEIRO-v8.md; o exemplo-roteiro-v8.json mostra um episódio pronto (o do café, 72 s).
+
+PASSO A PASSO
+1) ROTEIRO: se eu anexei o .json do episódio, use esse arquivo sem mudar a ordem nem o sentido das falas (um roteiro antigo, do v7, também serve: o estúdio v8 deixa ele dinâmico sozinho). Se não anexei, escreva um seguindo o FORMATO-ROTEIRO-v8.md e as regras abaixo.
+2) NARRAÇÃO: junte todas as "fala" do JSON, na ordem, num texto só. Gere UMA narração em MP3: inglês americano, voz masculina adulta, seca e sarcástica, ritmo natural, pausa curta entre os blocos. Leia só as falas: nada de "Sam:", títulos ou marcações.
+3) Abra o estúdio no link acima.
+   - Passo 1 do estúdio: cole o JSON e clique em "Usar este roteiro".
+   - Passo 2: carregue o MP3. O estúdio alinha falas, legenda e boca do Sam sozinho.
+   - Passo 3: só se o roteiro citar arquivos (clipes ou imagens); carregue com o mesmo nome do JSON.
+   - Formato 9:16, Sam estilo A e "Diretor automático" já vêm marcados. Não mude.
+4) CHECAGEM: o passo 4 do estúdio tem de mostrar "✓ zero avisos". Se aparecer ⚠, corrija o JSON (palavra que não está na fala do bloco, pose/expressão fora do catálogo, duração fora de 61–90 s) e carregue de novo. Se a duração ficar curta, acrescente uma frase engraçada ou um degrau e gere a narração de novo.
+5) EXPORTAR: passo 5 → "Exportar MP4". Espere terminar (pode demorar mais que o próprio vídeo) até aparecer "MP4 conferido: 1080×1920 · … s · H.264 + AAC". Então clique no botão amarelo "⬇ Baixar MP4" para salvar o arquivo (o download automático pode ser bloqueado depois de uma exportação longa). Se aparecer "A exportação falhou", me mande a mensagem inteira. Não grave a tela e não use outro editor.
+6) ENTREGUE para mim: o MP4 (1080×1920), o JSON final, o MP3 da narração e a legenda do post. NÃO publique em lugar nenhum.
+
+RETENÇÃO (prender do início ao fim)
+- 0–2 s: gancho na tela ("gancho") e na fala, sobre o corpo de quem assiste. Nada de "Hi guys" ou "In this video".
+- Até 5 s: uma pergunta aberta que só se responde no fim.
+- O diretor do estúdio já troca o plano a cada 2–3,5 s. No roteiro, use 3 a 6 cenas (cozinha/quarto onde o hábito acontece, "mergulho" para entrar no cérebro ou na artéria, estúdio para números e o que fazer), objetos que o Sam segura ("segura") e o telão ("tag" vira relógio; "telao" mostra número, texto ou ícone).
+- Estruturas que prendem: hora a hora / dia a dia (com "tag"), contagem regressiva, mito vs fato, "o que acontece se…".
+- No meio, uma virada ("But that's not even the worst part.").
+- Fim: o que fazer (cartão "cuidado" ou "lista"), a resposta da pergunta aberta e uma última frase sarcástica que chame de volta o começo.
+
+HUMOR DO SAM
+- Sarcástico e seco, frases curtas, uma piada a cada 10–15 s. Ele zomba dos HÁBITOS e da preguiça do corpo, nunca de doentes, peso, aparência ou deficiência.
+- Use as expressões e poses do catálogo para vender a piada: sarcastico, revirando, julgando, cetico; poses sarcasmo, bracos_cruzados, dar_de_ombros. Cara sarcástica ganha close no rosto sozinha.
+
+SAÚDE (obrigatório)
+- Só fato consolidado, dito com cuidado ("studies link…", "can raise the risk of…"). Nada de cura, dose, dieta extrema, remédio nem conselho individual.
+- Todo alerta e todo número levam "fonte" (CDC, NIH, NHS, WHO, Mayo Clinic, Cleveland Clinic ou estudo revisado). Nunca invente número.
+- Nada de bordão exagerado que a ciência não sustenta (ex.: "sitting is the new smoking").
+- Nada de sangue explícito, cirurgia real, automutilação ou distúrbio alimentar.
+- O estúdio já coloca "For education only — not medical advice" no vídeo.
+
+POST (legenda)
+- Legenda curta em inglês, no máximo 4 hashtags, e "Educational only — not medical advice."

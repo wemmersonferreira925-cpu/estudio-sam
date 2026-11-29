@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam Studio v8 · Grok</title>
+<style>
+html,body{margin:0;height:100%;background:#0e1316;color:#e9f1f4;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.box{max-width:560px;margin:40px auto;padding:22px;border:1px solid #233038;border-radius:14px;background:#151c20}
+h1{font-size:20px;margin:0 0 6px}.mut{color:#8fa2ab;font-size:13px}
+a.btn{display:inline-block;margin-top:14px;background:#FFD21F;color:#111;font-weight:800;text-decoration:none;padding:10px 16px;border-radius:10px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0e1316}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <h1>Sam Studio v8</h1>
+  <div class="mut" id="st">Carregando o estúdio…</div>
+  <a class="btn" id="abrir" target="_blank" rel="noopener" style="display:none">Abrir este episódio no estúdio (nova aba)</a>
+</div>
+<script>
+// O Grok troca SÓ o que está entre /*ROTEIRO*/ e /*FIM*/ pelo roteiro do episódio (JSON v8).
+(async () => {
+const ROTEIRO = /*ROTEIRO*/{
+ "titulo": "Your Morning Coffee Is Lying to You",
+ "formato": "9x16",
+ "estilo3d": "A",
+ "duracao_alvo": [
+  61,
+  90
+ ],
+ "sam_padrao": {
+  "x": 560,
+  "chao": 1010,
+  "escala": 1.12,
+  "figurino": "medico"
+ },
+ "blocos": [
+  {
+   "fala": "You drink coffee every morning to wake up. Funny.",
+   "cena": {
+    "cenario": "cozinha"
+   },
+   "sam": [
+    {
+     "segura": "cafe",
+     "palavra": "coffee",
+     "ate": "Funny"
+    },
+    {
+     "bebe": true,
+     "palavra": "wake"
+    },
+    {
+     "expr": "sarcastico",
+     "pose": "sarcasmo",
+     "palavra": "Funny"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "gancho",
+     "txt": "YOUR MORNING COFFEE\nIS LYING TO YOU",
+     "destaque": [
+      "LYING"
+     ]
+    },
+    {
+     "tipo": "carimbo",
+     "txt": "FUNNY.",
+     "palavra": "Funny",
+     "cor": "laranja"
+    }
+   ]
+  },
+  {
+   "fala": "Your brain was never actually asleep — it was just muted.",
+   "cena": {
+    "cenario": "cerebro"
+   },
+   "transicao": "mergulho",
+   "sam": [
+    {
+     "expr": "julgando",
+     "palavra": "muted"
+    }
+   ],
+   "telao": {
+    "tipo": "icone",
+    "icone": "cerebro",
+    "txt": "MUTED",
+    "palavra": "muted"
+   }
+  },
+  {
+   "fala": "Within fifteen minutes, caffeine blocks adenosine, the chemical that tells your brain you're tired.",
+   "tag": "MINUTE 15",
+   "objetos": [
+    {
+     "nome": "cafeina",
+     "palavra": "caffeine",
+     "onde": "lado",
+     "ate": "tired"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "rotulo",
+     "txt": "ADENOSINE: YOUR BRAIN'S SLEEP SIGNAL",
+     "alvo": "cabeca",
+     "palavra": "adenosine",
+     "ate": "tired"
+    }
+   ]
+  },
+  {
+   "fala": "You don't get energy. You just stop feeling tired.",
+   "sam": [
+    {
+     "pose": "dar_de_ombros",
+     "palavra": "energy"
+    },
+    {
+     "expr": "sarcastico",
+     "pose": "bracos_cruzados",
+     "palavra": "stop"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "cartao",
+     "txt": "NO ENERGY.\nJUST MUTED TIRED.",
+     "palavra": "just"
+    }
+   ]
+  },
+  {
+   "fala": "So why do you crash in the afternoon?",
+   "sam": [
+    {
+     "expr": "surpreso",
+     "pose": "maos_ao_alto",
+     "palavra": "crash"
+    }
+   ]
+  },
+  {
+   "fala": "By minute thirty, your heart rate climbs and your blood pressure can jump five to ten points. For a few hours, at least.",
+   "cena": {
+    "cenario": "arteria"
+   },
+   "transicao": "mergulho",
+   "tag": "MINUTE 30",
+   "objetos": [
+    {
+     "nome": "coracao",
+     "palavra": "heart",
+     "onde": "lado",
+     "dur": 3.0
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "alerta",
+     "titulo": "HEALTH RISK",
+     "txt": "Caffeine can briefly raise blood pressure, mostly in people who rarely drink it.",
+     "fonte": "Mayo Clinic",
+     "palavra": "blood",
+     "ate": "points"
+    }
+   ]
+  },
+  {
+   "fala": "But that's not even the worst part.",
+   "cena": {
+    "cenario": "estudio"
+   },
+   "transicao": "whip",
+   "sam": [
+    {
+     "expr": "julgando",
+     "pose": "apontar_cima",
+     "palavra": "worst"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "placa",
+     "txt": "WORST PART AHEAD",
+     "palavra": "worst"
+    }
+   ]
+  },
+  {
+   "fala": "Caffeine has a half-life of about five hours.",
+   "telao": {
+    "tipo": "numero",
+    "valor": 5,
+    "prefixo": "~",
+    "sufixo": " HRS",
+    "rotulo": "half-life of caffeine",
+    "fonte": "FDA: 4–6 hours",
+    "palavra": "half-life"
+   },
+   "sam": [
+    {
+     "aponta": "tela",
+     "palavra": "half-life",
+     "dur": 1.8
+    }
+   ]
+  },
+  {
+   "fala": "That afternoon coffee? Half of it is still in you at nine at night.",
+   "tag": "4 PM",
+   "sam": [
+    {
+     "segura": "cafe",
+     "mostrar": true,
+     "palavra": "coffee",
+     "ate": "it"
+    },
+    {
+     "expr": "cetico",
+     "palavra": "coffee"
+    }
+   ],
+   "telao": {
+    "tipo": "relogio",
+    "txt": "9 PM",
+    "palavra": "nine"
+   }
+  },
+  {
+   "fala": "Studies link late caffeine to about forty-five minutes less sleep a night, and less deep sleep. You fall asleep fine. You just wake up tired.",
+   "cena": {
+    "cenario": "quarto"
+   },
+   "transicao": "whip",
+   "tag": "AT NIGHT",
+   "objetos": [
+    {
+     "nome": "relogio",
+     "palavra": "wake",
+     "onde": "lado",
+     "dur": 2.6
+    }
+   ],
+   "sam": [
+    {
+     "expr": "sarcastico",
+     "palavra": "fine"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "alerta",
+     "titulo": "SLEEP LOSS",
+     "txt": "Caffeine cut total sleep by about 45 minutes on average.",
+     "fonte": "Sleep Medicine Reviews, 2023 (24 studies)",
+     "palavra": "forty-five",
+     "ate": "deep"
+    },
+    {
+     "tipo": "carimbo",
+     "txt": "STILL TIRED",
+     "palavra": "tired",
+     "cor": "laranja"
+    }
+   ]
+  },
+  {
+   "fala": "And here's the trap. Drink it every day and your brain builds more adenosine receptors. Same coffee, less kick. So you drink more.",
+   "cena": {
+    "cenario": "cerebro"
+   },
+   "transicao": "mergulho",
+   "objetos": [
+    {
+     "nome": "adenosina",
+     "palavra": "receptors",
+     "onde": "lado",
+     "dur": 2.6
+    }
+   ],
+   "sam": [
+    {
+     "expr": "julgando",
+     "palavra": "trap"
+    },
+    {
+     "segura": "cafe",
+     "palavra": "Same",
+     "ate": "more"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "cartao",
+     "txt": "MORE COFFEE.\nSAME KICK.",
+     "palavra": "So",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "fala": "So here's the fix: stay under four hundred milligrams a day, about four small cups, and stop eight hours before bed.",
+   "cena": {
+    "cenario": "estudio"
+   },
+   "transicao": "whip",
+   "tela": [
+    {
+     "tipo": "fato",
+     "titulo": "FDA",
+     "txt": "400 mg a day is not generally linked to negative effects in most adults.",
+     "fonte": "FDA",
+     "palavra": "four",
+     "ate": "day"
+    },
+    {
+     "tipo": "lista",
+     "titulo": "DO THIS",
+     "estilo": "cuidado",
+     "palavra": "about",
+     "ate": "bed",
+     "itens": [
+      {
+       "txt": "Under 400 mg a day",
+       "palavra": "about"
+      },
+      {
+       "txt": "Count mg, not cups",
+       "palavra": "cups"
+      },
+      {
+       "txt": "Stop 8+ hours before bed",
+       "palavra": "eight"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Do that, and the afternoon crash finally makes sense. Your brain was just collecting the bill.",
+   "sam": [
+    {
+     "expr": "sarcastico",
+     "pose": "sarcasmo",
+     "palavra": "bill"
+    }
+   ],
+   "tela": [
+    {
+     "tipo": "carimbo",
+     "txt": "PAID",
+     "palavra": "bill",
+     "cor": "verde"
+    }
+   ]
+  }
+ ]
+}/*FIM*/;
+const STUDIO = 'https://wemmersonferreira925-cpu.github.io/estudio-sam/v8/';
+const $ = id => document.getElementById(id);
+const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function link() {
+  if (!ROTEIRO) return STUDIO;
+  const bytes = new TextEncoder().encode(JSON.stringify(ROTEIRO));
+  try { const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); return STUDIO + '#r=z' + b64u(new Uint8Array(await new Response(cs).arrayBuffer())); }
+  catch (e) { return STUDIO + '#r=j' + b64u(bytes); }
+}
+{
+  const url = await link(); const a = $('abrir'); a.href = url; a.style.display = 'inline-block';
+  // 1º jeito: baixa o estúdio e roda aqui mesmo, dentro da prévia do Grok
+  try {
+    const r = await fetch(STUDIO + 'index.html', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    let html = await r.text();
+    const injeta = '<script>window.__ROTEIRO__=' + JSON.stringify(ROTEIRO).replace(/</g, '\\u003c') + ';<\/script>';
+    html = html.replace('<head>', '<head><base href="' + STUDIO + '">' + injeta);   // o pacote 3D (sam3d.bundle.js) vem do mesmo endereço
+    document.open(); document.write(html); document.close(); return;
+  } catch (e) { $('st').textContent = 'Abrindo o estúdio numa moldura…'; }
+  // 2º jeito: moldura com o estúdio do GitHub
+  try { const f = document.createElement('iframe'); f.allow = 'autoplay; clipboard-write'; f.src = url; document.body.appendChild(f);
+    setTimeout(() => { $('st').textContent = 'Se o estúdio não apareceu, use o botão abaixo.'; }, 4000); }
+  catch (e) { $('st').textContent = 'A prévia bloqueou o estúdio. Use o botão abaixo.'; }
+}
+})();
+</script>
+</body>
+</html>
